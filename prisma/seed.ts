@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client'
 import { hash } from 'bcryptjs'
+import { slugify } from '../src/lib/website'
 
 const prisma = new PrismaClient()
 
@@ -256,6 +257,8 @@ async function main() {
     const product = await prisma.product.create({
       data: {
         ...fields,
+        // The public catalogue skips products without a slug.
+        slug: slugify(fields.name, fields.container, fields.size),
         isActive: true,
         targetStock: stock > 0 ? stock : null,
         lowStockPercent: 20,
